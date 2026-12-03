@@ -1,0 +1,23 @@
+---
+
+### File 2: `manifest.json` (App Info & Icon File)
+GitHub repository mein **Add file > Create new file** par click karein, file ka naam **`manifest.json`** rakhein aur yeh code paste karein:
+
+```json
+{
+  "name": "XeroxPro - Shop & CSC Manager",
+  "short_name": "XeroxPro",
+  "description": "Smart Billing, ID Card & Passport Photo Maker, and Daily Hisab for Xerox & CSC Shops.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830305.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
