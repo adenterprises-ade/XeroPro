@@ -13,6 +13,7 @@
             --light: #f8fafc;
             --success: #16a34a;
             --warning: #d97706;
+            --danger: #dc2626;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: var(--light); color: var(--dark); padding-bottom: 60px; }
@@ -43,10 +44,13 @@
         button.btn { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 5px; }
         button.btn:hover { opacity: 0.9; }
         button.btn-success { background: var(--success); }
+        button.btn-warning { background: var(--warning); }
         button.btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); }
+        .btn-sm { padding: 5px 8px; font-size: 0.78rem; border-radius: 4px; border: none; color: white; cursor: pointer; margin-right: 4px; margin-bottom: 3px; }
 
         /* Tables */
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; min-width: 500px; }
         th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
         th { background: #f1f5f9; }
         .total-box { background: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: right; font-size: 1.2rem; font-weight: bold; border: 1px solid #e2e8f0; }
@@ -61,9 +65,9 @@
         .stat-card h3 { font-size: 0.85rem; color: #64748b; }
         .stat-card p { font-size: 1.3rem; font-weight: bold; margin-top: 5px; }
 
-        /* Pending / Locked Tab */
-        .locked-box { text-align: center; padding: 40px 20px; }
-        .badge { background: #fef3c7; color: var(--warning); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        /* Badges */
+        .badge-pending { background: #fef3c7; color: var(--warning); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+        .badge-udhaar { background: #fee2e2; color: var(--danger); padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
 
         @media print {
             body * { visibility: hidden; }
@@ -77,12 +81,11 @@
 <header>
     <div>
         <h1>XeroxPro</h1>
-        <p>Fast Billing • ID & Photo • Hisab</p>
+        <p>Fast Billing • ID & Photo • Hisab • Udhaar</p>
     </div>
     <button id="installBtn">📲 Install App</button>
 </header>
 
-<!-- Yahan aap Google AdSense ya Affiliate Banner laga sakte hain -->
 <div class="ad-space">
     📢 Ad Space: Order A4 Paper, Lamination Pouch & Printer Ink at Wholesale Price!
 </div>
@@ -90,8 +93,8 @@
 <div class="tabs">
     <button class="tab-btn active" onclick="openTab('billing', this)">🧾 Quick Bill</button>
     <button class="tab-btn" onclick="openTab('photo', this)">🪪 ID & Photo Maker</button>
+    <button class="tab-btn" onclick="openTab('udhaar', this)">⏳ Pending / Udhaar</button>
     <button class="tab-btn" onclick="openTab('hisab', this)">💰 Daily Hisab</button>
-    <button class="tab-btn" onclick="openTab('udhaar', this)">⏳ Udhaar / Pending</button>
 </div>
 
 <div class="container">
@@ -126,7 +129,7 @@
         </div>
         <button class="btn" onclick="addItem()">+ Add Item to Bill</button>
 
-        <div id="print-area">
+        <div id="print-area" class="table-wrap">
             <table id="billTable">
                 <thead>
                     <tr>
@@ -181,26 +184,14 @@
         </div>
     </div>
 
-    <!-- 3. DAILY HISAB-KITAB -->
-    <div id="hisab" class="section">
-        <h2>Aaj Ka Hisab-Kitab (Cashbook)</h2>
-        <div class="stats">
+    <!-- 3. PENDING WORK & UDHAAR TRACKER (LIVE!) -->
+    <div id="udhaar" class="section">
+        <h2>Pending Work & Udhaar Khata</h2>
+        
+        <div class="stats" style="grid-template-columns: repeat(2, 1fr);">
             <div class="stat-card">
-                <h3>Total Cash</h3>
-                <p style="color: var(--success);" id="totalCash">₹0</p>
+                <h3>Total Udhaar Baki</h3>
+                <p style="color: var(--danger);" id="totalUdhaarAmt">₹0</p>
             </div>
             <div class="stat-card">
-                <h3>Total UPI</h3>
-                <p style="color: var(--primary);" id="totalUpi">₹0</p>
-            </div>
-            <div class="stat-card">
-                <h3>Total Kamai</h3>
-                <p id="totalAll">₹0</p>
-            </div>
-        </div>
-        <button class="btn btn-outline" onclick="clearHisab()">🗑️ Reset Today's Hisab</button>
-        <table>
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>Customer / Work</th>
+                <h3>Pending Orders</h3>
