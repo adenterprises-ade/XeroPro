@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <title>XeroxPro - Smart Xerox & CSC Shop Manager</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --success: #16a34a;
+            --warning: #d97706;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--light); color: var(--dark); padding-bottom: 60px; }
+        
+        /* Header & Install Button */
+        header { background: var(--primary); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        header h1 { font-size: 1.4rem; letter-spacing: 0.5px; }
+        header p { font-size: 0.8rem; opacity: 0.9; }
+        #installBtn { display: none; background: #ffffff; color: var(--primary); border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+        .ad-space { background: #e2e8f0; text-align: center; padding: 10px; font-size: 0.8rem; color: #475569; border-bottom: 1px solid #cbd5e1; }
+
+        /* Navigation Tabs */
+        .tabs { display: flex; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow-x: auto; }
+        .tab-btn { flex: 1; padding: 14px 10px; border: none; background: none; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #eff6ff; }
+
+        /* Container & Cards */
+        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+        .section { display: none; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .section.active { display: block; }
+        h2 { margin-bottom: 15px; font-size: 1.2rem; color: var(--dark); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+
+        /* Form Elements */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+        button.btn { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 5px; }
+        button.btn:hover { opacity: 0.9; }
+        button.btn-success { background: var(--success); }
+        button.btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; }
+        .total-box { background: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: right; font-size: 1.2rem; font-weight: bold; border: 1px solid #e2e8f0; }
+
+        /* Photo & ID Canvas */
+        .preview-box { margin-top: 15px; text-align: center; overflow-x: auto; }
+        canvas { border: 1px solid #94a3b8; max-width: 100%; height: auto; background: white; }
+
+        /* Summary Cards */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; text-align: center; }
+        .stat-card { padding: 15px; border-radius: 8px; background: #f1f5f9; }
+        .stat-card h3 { font-size: 0.85rem; color: #64748b; }
+        .stat-card p { font-size: 1.3rem; font-weight: bold; margin-top: 5px; }
+
+        /* Pending / Locked Tab */
+        .locked-box { text-align: center; padding: 40px 20px; }
+        .badge { background: #fef3c7; color: var(--warning); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>XeroxPro</h1>
+        <p>Fast Billing • ID & Photo • Hisab</p>
+    </div>
+    <button id="installBtn">📲 Install App</button>
+</header>
+
+<!-- Yahan aap Google AdSense ya Affiliate Banner laga sakte hain -->
+<div class="ad-space">
+    📢 Ad Space: Order A4 Paper, Lamination Pouch & Printer Ink at Wholesale Price!
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="openTab('billing', this)">🧾 Quick Bill</button>
+    <button class="tab-btn" onclick="openTab('photo', this)">🪪 ID & Photo Maker</button>
+    <button class="tab-btn" onclick="openTab('hisab', this)">💰 Daily Hisab</button>
+    <button class="tab-btn" onclick="openTab('udhaar', this)">⏳ Udhaar / Pending</button>
+</div>
+
+<div class="container">
+
+    <!-- 1. QUICK BILLING SECTION -->
+    <div id="billing" class="section active">
+        <h2>Quick Customer Bill</h2>
+        <div class="grid">
+            <div>
+                <label>Customer Name (Optional)</label>
+                <input type="text" id="custName" placeholder="e.g. Rahul Kumar">
+            </div>
+            <div>
+                <label>Service Select Karein</label>
+                <select id="serviceType" onchange="setDefaultRate()">
+                    <option value="B&W Xerox" data-rate="2">B&W Xerox / Print (₹2)</option>
+                    <option value="Color Print" data-rate="10">Color Print (₹10)</option>
+                    <option value="Lamination" data-rate="20">Lamination A4 (₹20)</option>
+                    <option value="Passport Photo" data-rate="50">Passport Photo 8 Pcs (₹50)</option>
+                    <option value="Spiral Binding" data-rate="40">Spiral Binding (₹40)</option>
+                    <option value="Online Form Fill" data-rate="100">Online Form / CSC Work (₹100)</option>
+                </select>
+            </div>
+            <div>
+                <label>Quantity (Pages/Pcs)</label>
+                <input type="number" id="qty" value="1" min="1">
+            </div>
+            <div>
+                <label>Rate (₹)</label>
+                <input type="number" id="rate" value="2" min="0">
+            </div>
+        </div>
+        <button class="btn" onclick="addItem()">+ Add Item to Bill</button>
+
+        <div id="print-area">
+            <table id="billTable">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Rate</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="billBody"></tbody>
+            </table>
+            <div class="total-box">Grand Total: ₹<span id="grandTotal">0</span></div>
+        </div>
+
+        <div class="grid" style="margin-top: 15px;">
+            <select id="payMode">
+                <option value="Cash">Payment: Cash</option>
+                <option value="UPI / Online">Payment: UPI / Online</option>
+            </select>
+            <button class="btn btn-success" onclick="saveBillToHisab()">✅ Save & Complete Bill</button>
+            <button class="btn btn-outline" onclick="shareWhatsApp()">📲 Share on WhatsApp</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Print Receipt</button>
+        </div>
+    </div>
+
+    <!-- 2. ID CARD & PASSPORT PHOTO MAKER -->
+    <div id="photo" class="section">
+        <h2>A4 Sheet Photo & ID Card Maker</h2>
+        <div class="grid">
+            <div>
+                <label>Select Mode</label>
+                <select id="printMode" onchange="toggleInputs()">
+                    <option value="passport">Passport Photo Sheet (8 Photos on A4)</option>
+                    <option value="idcard">ID Card Front + Back on 1 Page</option>
+                </select>
+            </div>
+            <div>
+                <label id="img1Label">Upload Photo / ID Front</label>
+                <input type="file" id="img1" accept="image/*">
+            </div>
+            <div id="img2Box" style="display:none;">
+                <label>Upload ID Back</label>
+                <input type="file" id="img2" accept="image/*">
+            </div>
+        </div>
+        <button class="btn" onclick="generateSheet()">🖼️ Generate A4 Print Sheet</button>
+        <button class="btn btn-success" style="margin-top:8px;" onclick="downloadSheet()">⬇️ Download Ready Sheet (JPG)</button>
+        
+        <div class="preview-box">
+            <canvas id="a4Canvas" width="794" height="1123"></canvas>
+        </div>
+    </div>
+
+    <!-- 3. DAILY HISAB-KITAB -->
+    <div id="hisab" class="section">
+        <h2>Aaj Ka Hisab-Kitab (Cashbook)</h2>
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Cash</h3>
+                <p style="color: var(--success);" id="totalCash">₹0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total UPI</h3>
+                <p style="color: var(--primary);" id="totalUpi">₹0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Kamai</h3>
+                <p id="totalAll">₹0</p>
+            </div>
+        </div>
+        <button class="btn btn-outline" onclick="clearHisab()">🗑️ Reset Today's Hisab</button>
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Customer / Work</th>
