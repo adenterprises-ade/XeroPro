@@ -1,65 +1,275 @@
 (() => {
-const {PDFDocument,StandardFonts,rgb,degrees}=window.PDFLib||{};
-const $=s=>document.querySelector(s);
-let category="all",language="en",current=null;
-const tools=[
-["Merge PDF","pdf","Combine several PDF files into one.","▤","merge"],
-["Split PDF","pdf","Create one PDF per page in a ZIP file.","✂","split"],
-["Rotate PDF","pdf","Rotate all pages by 90°, 180° or 270°.","↻","rotate"],
-["Add Page Numbers","pdf","Stamp page numbers at the bottom.","№","numbers"],
-["Add Watermark","pdf","Place text watermark on every page.","◇","watermark"],
-["Extract Pages","pdf","Save selected page numbers into a new PDF.","⇱","extract"],
-["Images to PDF","pdf","Combine JPG and PNG images into a PDF.","▧","images"],
-["Re-save PDF","pdf","Re-save PDF; size reduction is not guaranteed.","⇩","resave"],
-["PDF to Word","pdf","Advanced converter module planned for a later release.","W","planned"],
-["PDF to Excel","pdf","Table extraction module planned for a later release.","X","planned"],
-["PDF to JPG","pdf","PDF page image export module planned for a later release.","▧","planned"],
-["OCR PDF","pdf","Scanned document text recognition module planned.","⌕","planned"],
-["Edit / Sign PDF","pdf","PDF editor and signature module planned.","✎","planned"],
-["Password Tools","pdf","PDF encryption and password removal planned.","🔒","planned"],
-["Passport Photo","photo","Passport-size and joint photo layouts planned.","▣","planned"],
-["Photo Cropper","photo","Crop and resize photos for printing.","⌗","planned"],
-["Background Remover","photo","Photo background removal module planned.","◐","planned"],
-["Photo Enhancer","photo","Improve photo brightness and clarity.","✧","planned"],
-["Image Converter","photo","Convert common image formats.","⇄","planned"],
-["Photo + Signature","photo","Join photo and signature for forms.","✎","planned"],
-["Student ID Card","photo","Create student identity cards.","▤","planned"],
-["PVC ID Card","photo","Prepare ID cards for PVC printing.","▣","planned"],
-["Resume Maker","shop","Create a professional resume.","▤","planned"],
-["Invoice Generator","shop","Create shop invoices and quotations.","₹","planned"],
-["Salary Slip","shop","Generate salary slips.","₹","planned"],
-["Agreement Formats","shop","Editable agreement templates planned.","⚖","planned"],
-["Bank Applications","shop","Common bank application formats planned.","✉","planned"],
-["Name Sticker","shop","Create notebook name stickers.","▤","planned"]
+"use strict";
+const PDFLib = window.PDFLib;
+const PDFDocument = PDFLib?.PDFDocument;
+const StandardFonts = PDFLib?.StandardFonts;
+const rgb = PDFLib?.rgb;
+const degrees = PDFLib?.degrees;
+const $ = (selector) => document.querySelector(selector);
+
+let category = "all";
+let language = "en";
+let current = null;
+
+const tools = [
+  ["Merge PDF","pdf","Combine two or more PDF files.","▤","merge"],
+  ["Split PDF","pdf","Create one PDF per page in a ZIP file.","✂","split"],
+  ["Rotate PDF","pdf","Rotate every page by 90°, 180° or 270°.","↻","rotate"],
+  ["Add Page Numbers","pdf","Add sequential page numbers at the bottom.","№","numbers"],
+  ["Add Watermark","pdf","Place a text watermark on every page.","◇","watermark"],
+  ["Extract Pages","pdf","Save selected page numbers into a new PDF.","⇱","extract"],
+  ["Images to PDF","pdf","Combine JPG and PNG images into a PDF.","▧","images"],
+  ["Re-save PDF","pdf","Re-save a PDF; this does not guarantee compression.","⇩","resave"],
+  ["PDF to Word","pdf","Not implemented in this release.","W","planned"],
+  ["PDF to Excel","pdf","Not implemented in this release.","X","planned"],
+  ["PDF to JPG","pdf","Not implemented in this release.","▧","planned"],
+  ["OCR PDF","pdf","Not implemented in this release.","⌕","planned"],
+  ["Edit / Sign PDF","pdf","Not implemented in this release.","✎","planned"],
+  ["Password Tools","pdf","Not implemented in this release.","🔒","planned"],
+  ["Passport Photo","photo","Not implemented in this release.","▣","planned"],
+  ["Photo Cropper","photo","Not implemented in this release.","⌗","planned"],
+  ["Background Remover","photo","Not implemented in this release.","◐","planned"],
+  ["Photo Enhancer","photo","Not implemented in this release.","✧","planned"],
+  ["Image Converter","photo","Not implemented in this release.","⇄","planned"],
+  ["Photo + Signature","photo","Not implemented in this release.","✎","planned"],
+  ["Student ID Card","photo","Not implemented in this release.","▤","planned"],
+  ["PVC ID Card","photo","Not implemented in this release.","▣","planned"],
+  ["Resume Maker","shop","Not implemented in this release.","▤","planned"],
+  ["Invoice Generator","shop","Not implemented in this release.","₹","planned"],
+  ["Salary Slip","shop","Not implemented in this release.","₹","planned"],
+  ["Agreement Formats","shop","Not implemented in this release.","⚖","planned"],
+  ["Bank Applications","shop","Not implemented in this release.","✉","planned"],
+  ["Name Sticker","shop","Not implemented in this release.","▤","planned"]
 ];
-const hi={"Merge PDF":"PDF जोड़ें","Split PDF":"PDF बाँटें","Rotate PDF":"PDF घुमाएँ","Add Page Numbers":"पेज नंबर जोड़ें","Add Watermark":"वॉटरमार्क जोड़ें","Extract Pages":"पेज निकालें","Images to PDF":"फोटो से PDF","Re-save PDF":"PDF दोबारा सेव करें","Passport Photo":"पासपोर्ट फोटो","Photo Cropper":"फोटो क्रॉपर","Background Remover":"बैकग्राउंड हटाएँ","Photo Enhancer":"फोटो सुधारें","Resume Maker":"रिज्यूमे बनाएँ","Invoice Generator":"इनवॉइस बनाएँ"};
-function notify(m){let t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
-function draw(){let q=$("#search").value.toLowerCase();let list=tools.filter(t=>(category==="all"||t[1]===category)&&(`${t[0]} ${t[2]}`).toLowerCase().includes(q));$("#count").textContent=list.length+" tools";$("#cards").innerHTML=list.map(t=>`<button class="card" data-tool="${t[4]}"><span class="ico">${t[3]}</span><b>${language==="hi"?(hi[t[0]]||t[0]):t[0]}</b><small>${t[2]}</small></button>`).join("");$("#cards").classList.toggle("hidden",!!current);$("#work").classList.toggle("hidden",!current)}
-function input(accept=".pdf",multiple=false){return `<div class="drop"><b>Choose file${multiple?"s":""}</b><p class="hint">Selected files are processed locally in your browser.</p><input id="files" type="file" accept="${accept}" ${multiple?"multiple":""}><div id="fileNames" class="hint"></div></div>`}
-function open(key){current=tools.find(t=>t[4]===key);let [name,cat,desc,ico,action]=current;let html=`<h2>${language==="hi"?(hi[name]||name):name}</h2><p class="hint">${desc}</p>`;
-if(["merge","split","rotate","numbers","watermark","extract","resave"].includes(action)){
-html+=input(".pdf",action==="merge"||action==="split");
-if(action==="rotate")html+=`<div class="field"><label>Rotation</label><select id="angle"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>`;
-if(action==="numbers")html+=`<div class="field"><label>Starting number</label><input id="start" type="number" min="1" value="1"></div>`;
-if(action==="watermark")html+=`<div class="field"><label>Watermark text</label><input id="mark" value="XeroPro"></div>`;
-if(action==="extract")html+=`<div class="field"><label>Pages (example 1,3-5)</label><input id="ranges" placeholder="1,3-5"></div>`;
-html+=`<div class="actions"><button id="run" class="primary">Process & Download</button></div><p id="status" class="hint"></p>`;
-}else if(action==="images"){html+=input("image/jpeg,image/png",true)+`<div class="actions"><button id="run" class="primary">Create PDF</button></div><p id="status" class="hint"></p>`}
-else html+=`<div class="notice"><b>Planned module</b><br>This feature is part of the XeroPro roadmap. It is not yet implemented in this release, so it is not shown as a working tool.</div>`;
-$("#panel").innerHTML=html;let f=$("#files");if(f)f.onchange=()=>$("#fileNames").textContent=[...f.files].map(x=>x.name).join(" · ");let run=$("#run");if(run)run.onclick=()=>process(action);draw()}
-function download(blob,name){let a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
-async function process(action){let fs=[...($("#files")?.files||[])],status=$("#status"),say=m=>status.textContent=m;try{if(!PDFDocument)throw Error("PDF library did not load. Connect to internet and reload.");if(!fs.length)throw Error("Select file(s) first.");say("Processing…");
-if(action==="merge"){if(fs.length<2)throw Error("Select at least two PDFs.");let out=await PDFDocument.create();for(let f of fs){let src=await PDFDocument.load(await f.arrayBuffer());(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}download(new Blob([await out.save()],{type:"application/pdf"}),"XeroPro-Merged.pdf")}
-if(action==="split"){let zip=new JSZip();for(let f of fs){let src=await PDFDocument.load(await f.arrayBuffer());for(let i=0;i<src.getPageCount();i++){let out=await PDFDocument.create();let [p]=await out.copyPages(src,[i]);out.addPage(p);zip.file(`${f.name}-page-${i+1}.pdf`,await out.save())}}download(await zip.generateAsync({type:"blob"}),"XeroPro-Split.zip")}
-if(action==="rotate"){let src=await PDFDocument.load(await fs[0].arrayBuffer()),n=Number($("#angle").value);src.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+n)%360)));download(new Blob([await src.save()],{type:"application/pdf"}),"XeroPro-Rotated.pdf")}
-if(action==="numbers"){let src=await PDFDocument.load(await fs[0].arrayBuffer()),font=await src.embedFont(StandardFonts.Helvetica),start=Math.max(1,Number($("#start").value)||1);src.getPages().forEach((p,i)=>{let {width}=p.getSize();p.drawText(String(start+i),{x:width/2,y:18,size:10,font,color:rgb(.35,.35,.35)})});download(new Blob([await src.save()],{type:"application/pdf"}),"XeroPro-Numbered.pdf")}
-if(action==="watermark"){let src=await PDFDocument.load(await fs[0].arrayBuffer()),font=await src.embedFont(StandardFonts.Helvetica),txt=$("#mark").value||"XeroPro";src.getPages().forEach(p=>{let {width,height}=p.getSize();p.drawText(txt,{x:width*.2,y:height*.5,size:32,font,color:rgb(.8,.8,.8),rotate:degrees(35),opacity:.35})});download(new Blob([await src.save()],{type:"application/pdf"}),"XeroPro-Watermark.pdf")}
-if(action==="extract"){let src=await PDFDocument.load(await fs[0].arrayBuffer()),out=await PDFDocument.create(),set=new Set();$("#ranges").value.split(",").forEach(s=>{let m=s.trim().match(/^(\\d+)(?:-(\\d+))?$/);if(!m)throw Error("Use page format 1,3-5.");let a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>src.getPageCount())throw Error("Page number out of range.");for(let n=a;n<=b;n++)set.add(n-1)});(await out.copyPages(src,[...set].sort((a,b)=>a-b))).forEach(p=>out.addPage(p));download(new Blob([await out.save()],{type:"application/pdf"}),"XeroPro-Extracted.pdf")}
-if(action==="resave"){let src=await PDFDocument.load(await fs[0].arrayBuffer());download(new Blob([await src.save({useObjectStreams:true})],{type:"application/pdf"}),"XeroPro-Resaved.pdf")}
-if(action==="images"){let out=await PDFDocument.create();for(let f of fs){let bytes=await f.arrayBuffer(),img;if(f.type==="image/png")img=await out.embedPng(bytes);else if(f.type==="image/jpeg")img=await out.embedJpg(bytes);else{let bmp=await createImageBitmap(f),c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;c.getContext("2d").drawImage(bmp,0,0);let blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));img=await out.embedJpg(await blob.arrayBuffer())}let p=out.addPage([img.width,img.height]);p.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}download(new Blob([await out.save()],{type:"application/pdf"}),"XeroPro-Images.pdf")}
-say("Finished. Check your downloads.");notify("Processing finished");
-}catch(e){say(e.message);notify(e.message)}}
-document.addEventListener("click",e=>{let c=e.target.closest("[data-tool]");if(c)open(c.dataset.tool);let n=e.target.closest("[data-category]");if(n){category=n.dataset.category;document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===n));current=null;draw()}});
-$("#search").addEventListener("input",draw);$("#back").onclick=()=>{current=null;draw()};$("#language").onclick=()=>{language=language==="en"?"hi":"en";$("#language").textContent=language==="en"?"हिन्दी":"English";document.querySelectorAll("[data-en][data-hi]").forEach(x=>x.textContent=x.dataset[language]);draw();if(current)open(current[4])};$("#year").textContent=new Date().getFullYear();draw();
-if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+const hindi = {
+  "Merge PDF":"PDF जोड़ें","Split PDF":"PDF बाँटें","Rotate PDF":"PDF घुमाएँ",
+  "Add Page Numbers":"पेज नंबर जोड़ें","Add Watermark":"वॉटरमार्क जोड़ें",
+  "Extract Pages":"पेज निकालें","Images to PDF":"फोटो से PDF",
+  "Re-save PDF":"PDF दोबारा सेव करें","PDF to Word":"PDF से Word",
+  "PDF to Excel":"PDF से Excel","PDF to JPG":"PDF से JPG",
+  "OCR PDF":"PDF OCR","Passport Photo":"पासपोर्ट फोटो",
+  "Photo Cropper":"फोटो क्रॉपर","Background Remover":"बैकग्राउंड हटाएँ",
+  "Photo Enhancer":"फोटो सुधारें","Image Converter":"इमेज कन्वर्टर",
+  "Photo + Signature":"फोटो और हस्ताक्षर","Student ID Card":"स्टूडेंट ID कार्ड",
+  "PVC ID Card":"PVC ID कार्ड","Resume Maker":"रिज्यूमे बनाएँ",
+  "Invoice Generator":"इनवॉइस बनाएँ","Salary Slip":"सैलरी स्लिप",
+  "Agreement Formats":"एग्रीमेंट फॉर्मेट","Bank Applications":"बैंक आवेदन",
+  "Name Sticker":"नाम स्टिकर"
+};
+
+function notify(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function draw() {
+  const query = ($("#search").value || "").trim().toLowerCase();
+  const list = tools.filter(tool =>
+    (category === "all" || tool[1] === category) &&
+    (`${tool[0]} ${tool[2]}`).toLowerCase().includes(query)
+  );
+  $("#count").textContent = `${list.length} tools`;
+  $("#cards").innerHTML = list.map(tool => `
+    <button class="card" type="button" data-tool="${tool[4]}">
+      <span class="ico">${tool[3]}</span>
+      <b>${language === "hi" ? (hindi[tool[0]] || tool[0]) : tool[0]}</b>
+      <small>${tool[2]}</small>
+      ${tool[4] === "planned" ? '<em class="status-planned">Planned</em>' : '<em class="status-ready">Available in starter</em>'}
+    </button>`).join("");
+  $("#cards").classList.toggle("hidden", Boolean(current));
+  $("#work").classList.toggle("hidden", !current);
+}
+
+function fileInput(accept = ".pdf", multiple = false) {
+  return `<div class="drop">
+    <b>Choose ${multiple ? "files" : "a file"}</b>
+    <p class="hint">Files are processed locally in your browser.</p>
+    <input id="files" type="file" accept="${accept}" ${multiple ? "multiple" : ""}>
+    <div id="fileNames" class="hint"></div>
+  </div>`;
+}
+
+function openTool(key) {
+  current = tools.find(tool => tool[4] === key);
+  if (!current) return;
+  const [name, , description, , action] = current;
+  let html = `<h2>${language === "hi" ? (hindi[name] || name) : name}</h2><p class="hint">${description}</p>`;
+
+  if (["merge","split","rotate","numbers","watermark","extract","resave"].includes(action)) {
+    html += fileInput(".pdf", action === "merge" || action === "split");
+    if (action === "rotate") html += `<div class="field"><label for="angle">Rotation</label><select id="angle"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>`;
+    if (action === "numbers") html += `<div class="field"><label for="start">Starting number</label><input id="start" type="number" min="1" value="1"></div>`;
+    if (action === "watermark") html += `<div class="field"><label for="mark">Watermark text</label><input id="mark" maxlength="80" value="XeroPro"></div>`;
+    if (action === "extract") html += `<div class="field"><label for="ranges">Pages (example: 1,3-5)</label><input id="ranges" placeholder="1,3-5"></div>`;
+    html += `<div class="actions"><button id="run" class="primary" type="button">Process &amp; Download</button></div><p id="status" class="hint" role="status"></p>`;
+  } else if (action === "images") {
+    html += fileInput("image/jpeg,image/png", true);
+    html += `<div class="actions"><button id="run" class="primary" type="button">Create PDF</button></div><p id="status" class="hint" role="status"></p>`;
+  } else {
+    html += `<div class="notice"><b>Not available yet</b><br>This module is planned and is not implemented in this release.</div>`;
+  }
+
+  $("#panel").innerHTML = html;
+  const picker = $("#files");
+  if (picker) picker.addEventListener("change", () => {
+    $("#fileNames").textContent = [...picker.files].map(file => file.name).join(" · ");
+  });
+  const runButton = $("#run");
+  if (runButton) runButton.addEventListener("click", () => processFile(action));
+  draw();
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function parsePageRanges(value, pageCount) {
+  const pages = new Set();
+  const chunks = value.split(",");
+  if (!value.trim() || chunks.some(chunk => !chunk.trim())) {
+    throw new Error("Enter pages like 1,3-5.");
+  }
+  for (const chunk of chunks) {
+    const match = chunk.trim().match(/^(\d+)(?:-(\d+))?$/);
+    if (!match) throw new Error("Use page format like 1,3-5.");
+    const first = Number(match[1]);
+    const last = Number(match[2] || match[1]);
+    if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || last > pageCount) {
+      throw new Error(`Page range ${chunk.trim()} is outside this PDF (1-${pageCount}).`);
+    }
+    for (let page = first; page <= last; page++) pages.add(page - 1);
+  }
+  return [...pages].sort((a, b) => a - b);
+}
+
+async function processFile(action) {
+  const status = $("#status");
+  const say = message => { if (status) status.textContent = message; };
+  const selected = [...($("#files")?.files || [])];
+
+  try {
+    if (!PDFDocument) throw new Error("PDF library did not load. Check your internet connection and reload.");
+    if (!selected.length) throw new Error("Please select file(s) first.");
+    if (["merge","split"].includes(action) && selected.length < 2 && action === "merge") {
+      throw new Error("Select at least two PDF files to merge.");
+    }
+    if (action === "split" && !window.JSZip) throw new Error("ZIP library did not load. Check your internet connection and reload.");
+    say("Processing…");
+
+    if (action === "merge") {
+      const output = await PDFDocument.create();
+      for (const file of selected) {
+        const source = await PDFDocument.load(await file.arrayBuffer());
+        const pages = await output.copyPages(source, source.getPageIndices());
+        pages.forEach(page => output.addPage(page));
+      }
+      download(new Blob([await output.save()], {type:"application/pdf"}), "XeroPro-Merged.pdf");
+    } else if (action === "split") {
+      const zip = new window.JSZip();
+      for (const file of selected) {
+        const source = await PDFDocument.load(await file.arrayBuffer());
+        for (let index = 0; index < source.getPageCount(); index++) {
+          const output = await PDFDocument.create();
+          const [page] = await output.copyPages(source, [index]);
+          output.addPage(page);
+          zip.file(`${file.name}-page-${index + 1}.pdf`, await output.save());
+        }
+      }
+      download(await zip.generateAsync({type:"blob"}), "XeroPro-Split.zip");
+    } else if (action === "rotate") {
+      const source = await PDFDocument.load(await selected[0].arrayBuffer());
+      const angle = Number($("#angle").value);
+      source.getPages().forEach(page => page.setRotation(degrees((page.getRotation().angle + angle) % 360)));
+      download(new Blob([await source.save()], {type:"application/pdf"}), "XeroPro-Rotated.pdf");
+    } else if (action === "numbers") {
+      const source = await PDFDocument.load(await selected[0].arrayBuffer());
+      const font = await source.embedFont(StandardFonts.Helvetica);
+      const start = Math.max(1, Number($("#start").value) || 1);
+      source.getPages().forEach((page, index) => {
+        const {width} = page.getSize();
+        page.drawText(String(start + index), {x:width / 2, y:18, size:10, font, color:rgb(.35,.35,.35)});
+      });
+      download(new Blob([await source.save()], {type:"application/pdf"}), "XeroPro-Numbered.pdf");
+    } else if (action === "watermark") {
+      const source = await PDFDocument.load(await selected[0].arrayBuffer());
+      const font = await source.embedFont(StandardFonts.Helvetica);
+      const text = $("#mark").value.trim() || "XeroPro";
+      source.getPages().forEach(page => {
+        const {width, height} = page.getSize();
+        page.drawText(text, {x:width * .2, y:height * .5, size:32, font, color:rgb(.8,.8,.8), rotate:degrees(35), opacity:.35});
+      });
+      download(new Blob([await source.save()], {type:"application/pdf"}), "XeroPro-Watermark.pdf");
+    } else if (action === "extract") {
+      const source = await PDFDocument.load(await selected[0].arrayBuffer());
+      const pageIndices = parsePageRanges($("#ranges").value, source.getPageCount());
+      const output = await PDFDocument.create();
+      const pages = await output.copyPages(source, pageIndices);
+      pages.forEach(page => output.addPage(page));
+      download(new Blob([await output.save()], {type:"application/pdf"}), "XeroPro-Extracted.pdf");
+    } else if (action === "resave") {
+      const source = await PDFDocument.load(await selected[0].arrayBuffer());
+      download(new Blob([await source.save({useObjectStreams:true})], {type:"application/pdf"}), "XeroPro-Resaved.pdf");
+    } else if (action === "images") {
+      const output = await PDFDocument.create();
+      for (const file of selected) {
+        if (!["image/jpeg","image/png"].includes(file.type)) throw new Error("Only JPG and PNG images are supported.");
+        const bytes = await file.arrayBuffer();
+        const image = file.type === "image/png" ? await output.embedPng(bytes) : await output.embedJpg(bytes);
+        const page = output.addPage([image.width, image.height]);
+        page.drawImage(image, {x:0, y:0, width:image.width, height:image.height});
+      }
+      download(new Blob([await output.save()], {type:"application/pdf"}), "XeroPro-Images.pdf");
+    } else {
+      throw new Error("This tool is not available in this release.");
+    }
+
+    say("Finished. Check your downloads.");
+    notify("Processing finished.");
+  } catch (error) {
+    const message = error?.message || "Something went wrong while processing the file.";
+    say(message);
+    notify(message);
+  }
+}
+
+document.addEventListener("click", event => {
+  const toolButton = event.target.closest("[data-tool]");
+  if (toolButton) openTool(toolButton.dataset.tool);
+
+  const categoryButton = event.target.closest("[data-category]");
+  if (categoryButton) {
+    category = categoryButton.dataset.category;
+    document.querySelectorAll(".nav").forEach(button => button.classList.toggle("active", button === categoryButton));
+    current = null;
+    draw();
+  }
+});
+
+$("#search").addEventListener("input", draw);
+$("#back").addEventListener("click", () => { current = null; draw(); });
+$("#language").addEventListener("click", () => {
+  language = language === "en" ? "hi" : "en";
+  $("#language").textContent = language === "en" ? "हिन्दी" : "English";
+  document.querySelectorAll("[data-en][data-hi]").forEach(element => {
+    element.textContent = element.dataset[language];
+  });
+  draw();
+  if (current) openTool(current[4]);
+});
+$("#year").textContent = new Date().getFullYear();
+draw();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 })();

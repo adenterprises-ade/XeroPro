@@ -2,6 +2,7 @@
   "name": "XeroPro by AD ENTERPRISES",
   "short_name": "XeroPro",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7fb",
   "theme_color": "#163b70",
@@ -9,7 +10,8 @@
     {
       "src": "assets/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

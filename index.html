@@ -1,14 +1,49 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#163b70"><title>XeroPro | AD ENTERPRISES</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="styles.css">
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-</head><body>
-<header><a class="brand" href="#"><span class="logo">XP</span><span>XeroPro<small>AD ENTERPRISES · PDF & Xerox Shop Suite</small></span></a><button id="language">हिन्दी</button></header>
-<div class="shell"><aside><p class="muted">WORKSPACE</p><button class="nav active" data-category="all">⌂ <span data-en="All tools" data-hi="सभी टूल">All tools</span></button><button class="nav" data-category="pdf">▤ PDF Tools</button><button class="nav" data-category="photo">▧ <span data-en="Photo tools" data-hi="फोटो टूल">Photo tools</span></button><button class="nav" data-category="shop">▣ <span data-en="Shop documents" data-hi="शॉप डॉक्यूमेंट">Shop documents</span></button><div class="aside-note">Your shop tools in one place. Choose a tool to start.</div></aside>
-<main><section class="hero"><div><small>WELCOME TO XEROPRO</small><h1 data-en="Your complete Xerox shop workspace" data-hi="आपकी पूरी Xerox शॉप वर्कस्पेस">Your complete Xerox shop workspace</h1><p data-en="PDF utilities, photo tools and daily shop documents." data-hi="PDF टूल, फोटो टूल और रोज़मर्रा के शॉप डॉक्यूमेंट।">PDF utilities, photo tools and daily shop documents.</p></div><strong>XP</strong></section>
-<div class="searchrow"><input id="search" placeholder="Search tools..."><span id="count"></span></div><section id="cards" class="cards"></section><section id="work" class="work hidden"><button id="back" class="back">← All tools</button><div id="panel"></div></section>
-<footer>© <span id="year"></span> AD ENTERPRISES · XeroPro</footer></main></div><div id="toast"></div><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#163b70">
+  <title>XeroPro | AD ENTERPRISES</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#"><span class="logo">XP</span><span>XeroPro<small>AD ENTERPRISES · PDF & Xerox Shop Suite</small></span></a>
+  <button id="language" type="button">हिन्दी</button>
+</header>
+<div class="shell">
+  <aside>
+    <p class="muted">WORKSPACE</p>
+    <button class="nav active" data-category="all">⌂ <span data-en="All tools" data-hi="सभी टूल">All tools</span></button>
+    <button class="nav" data-category="pdf">▤ <span data-en="PDF tools" data-hi="PDF टूल">PDF tools</span></button>
+    <button class="nav" data-category="photo">▧ <span data-en="Photo tools" data-hi="फोटो टूल">Photo tools</span></button>
+    <button class="nav" data-category="shop">▣ <span data-en="Shop documents" data-hi="शॉप डॉक्यूमेंट">Shop documents</span></button>
+    <div class="aside-note">Your shop tools in one place.<br>Choose a tool to start.</div>
+  </aside>
+  <main>
+    <section class="hero">
+      <div>
+        <small>WELCOME TO XEROPRO</small>
+        <h1 data-en="Your Xerox shop workspace" data-hi="आपकी Xerox शॉप वर्कस्पेस">Your Xerox shop workspace</h1>
+        <p data-en="PDF utilities, photo tools and daily shop documents." data-hi="PDF टूल, फोटो टूल और रोज़मर्रा के शॉप डॉक्यूमेंट।">PDF utilities, photo tools and daily shop documents.</p>
+      </div>
+      <strong>XP</strong>
+    </section>
+    <div class="searchrow"><input id="search" type="search" placeholder="Search tools..." aria-label="Search tools"><span id="count"></span></div>
+    <section id="cards" class="cards"></section>
+    <section id="work" class="work hidden">
+      <button id="back" class="back" type="button">← All tools</button>
+      <div id="panel"></div>
+    </section>
+    <footer>© <span id="year"></span> AD ENTERPRISES · XeroPro</footer>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
