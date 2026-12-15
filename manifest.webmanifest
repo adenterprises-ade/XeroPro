@@ -1,0 +1,15 @@
+{
+  "name": "XeroPro by AD ENTERPRISES",
+  "short_name": "XeroPro",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#163b70",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
