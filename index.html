@@ -1,49 +1,186 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#163b70">
-  <title>XeroPro | AD ENTERPRISES</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script defer src="app.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XeroPro - AD ENTERPRISES | Free Xerox & PDF Tools</title>
+    <script src="https://cloudflare.com"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root { --primary: #2563eb; --dark: #1e293b; --light: #f1f5f9; --border: #cbd5e1; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background: var(--light); color: var(--dark); }
+        header { background: var(--primary); color: white; padding: 16px 20px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        header h1 { margin: 0; font-size: 1.55rem; }
+        header p { margin: 4px 0 0; font-size: 0.88rem; opacity: 0.92; }
+
+        .ad-banner {
+            max-width: 1050px; margin: 14px auto; padding: 12px;
+            background: #e2e8f0; border: 1px dashed #94a3b8;
+            text-align: center; color: #475569; font-size: 0.85rem; border-radius: 6px;
+        }
+
+        .container { max-width: 1080px; margin: 15px auto; padding: 0 15px; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; justify-content: center; }
+        .tab-btn {
+            padding: 9px 14px; background: white; color: var(--dark);
+            border-radius: 6px; cursor: pointer; font-weight: 600; border: 1px solid var(--border);
+            font-size: 0.88rem; transition: 0.2s;
+        }
+        .tab-btn.active, .tab-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .tool-card {
+            display: none; background: white; padding: 24px; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid var(--border);
+        }
+        .tool-card.active { display: block; }
+        h2 { margin-top: 0; color: var(--dark); border-bottom: 2px solid #eff6ff; padding-bottom: 10px; font-size: 1.25rem; }
+
+        .split-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; align-items: start; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 800px) { .split-layout, .row-2 { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+        input[type="file"], input[type="number"], input[type="text"], input[type="date"], select, textarea {
+            width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+        }
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 10px 16px;
+            border-radius: 6px; font-size: 0.92rem; font-weight: 600; cursor: pointer; margin-top: 6px; margin-right: 6px;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn-success { background: #16a34a; }
+        .btn-success:hover { background: #15803d; }
+
+        .app-paper {
+            background: #fff; border: 1px solid #94a3b8; padding: 28px; min-height: 440px;
+            font-family: 'Times New Roman', serif; font-size: 1rem; line-height: 1.55;
+            white-space: pre-wrap; color: #000; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        canvas { max-width: 100%; border: 1px solid #94a3b8; margin-top: 15px; display: block; background: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid var(--border); padding: 9px; text-align: left; }
+        th { background: #f8fafc; }
+        .total-box { font-size: 1.25rem; font-weight: bold; text-align: right; margin-top: 15px; color: #16a34a; }
+        footer { text-align: center; padding: 20px; color: #64748b; font-size: 0.85rem; margin-top: 30px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #appPreview, #appPreview * { visibility: visible; }
+            #appPreview { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; padding: 15px; }
+        }
+    </style>
 </head>
 <body>
+
 <header>
-  <a class="brand" href="#"><span class="logo">XP</span><span>XeroPro<small>AD ENTERPRISES · PDF & Xerox Shop Suite</small></span></a>
-  <button id="language" type="button">हिन्दी</button>
+    <h1>XeroPro - Free Xerox Shop, PDF & Application Maker</h1>
+    <p>By AD ENTERPRISES | 100% Free, Fast & Secure (Files never leave your device)</p>
 </header>
-<div class="shell">
-  <aside>
-    <p class="muted">WORKSPACE</p>
-    <button class="nav active" data-category="all">⌂ <span data-en="All tools" data-hi="सभी टूल">All tools</span></button>
-    <button class="nav" data-category="pdf">▤ <span data-en="PDF tools" data-hi="PDF टूल">PDF tools</span></button>
-    <button class="nav" data-category="photo">▧ <span data-en="Photo tools" data-hi="फोटो टूल">Photo tools</span></button>
-    <button class="nav" data-category="shop">▣ <span data-en="Shop documents" data-hi="शॉप डॉक्यूमेंट">Shop documents</span></button>
-    <div class="aside-note">Your shop tools in one place.<br>Choose a tool to start.</div>
-  </aside>
-  <main>
-    <section class="hero">
-      <div>
-        <small>WELCOME TO XEROPRO</small>
-        <h1 data-en="Your Xerox shop workspace" data-hi="आपकी Xerox शॉप वर्कस्पेस">Your Xerox shop workspace</h1>
-        <p data-en="PDF utilities, photo tools and daily shop documents." data-hi="PDF टूल, फोटो टूल और रोज़मर्रा के शॉप डॉक्यूमेंट।">PDF utilities, photo tools and daily shop documents.</p>
-      </div>
-      <strong>XP</strong>
-    </section>
-    <div class="searchrow"><input id="search" type="search" placeholder="Search tools..." aria-label="Search tools"><span id="count"></span></div>
-    <section id="cards" class="cards"></section>
-    <section id="work" class="work hidden">
-      <button id="back" class="back" type="button">← All tools</button>
-      <div id="panel"></div>
-    </section>
-    <footer>© <span id="year"></span> AD ENTERPRISES · XeroPro</footer>
-  </main>
-</div>
-<div id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+
+<div class="ad-banner">Advertisement Space (Safe Family-Friendly Ads)</div>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'appgen')">1. Application Maker</button>
+        <button class="tab-btn" onclick="openTab(event, 'passport')">2. Passport Photo</button>
+        <button class="tab-btn" onclick="openTab(event, 'idcard')">3. ID Card Print</button>
+        <button class="tab-btn" onclick="openTab(event, 'img2pdf')">4. Image to PDF</button>
+        <button class="tab-btn" onclick="openTab(event, 'mergepdf')">5. Merge PDF</button>
+        <button class="tab-btn" onclick="openTab(event, 'splitpdf')">6. Split PDF</button>
+        <button class="tab-btn" onclick="openTab(event, 'rotatepdf')">7. Rotate PDF</button>
+        <button class="tab-btn" onclick="openTab(event, 'resizer')">8. Photo Resizer</button>
+        <button class="tab-btn" onclick="openTab(event, 'billing')">9. Xerox Bill</button>
+    </div>
+
+    <!-- 1. APPLICATION GENERATOR -->
+    <div id="appgen" class="tool-card active">
+        <h2>Instant Application / Letter Generator (Hindi & English)</h2>
+        <div class="split-layout">
+            <div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Application Type:</label>
+                        <select id="appTemplate" onchange="fillTemplate()">
+                            <option value="bank_kyc">Bank KYC / Mobile Link (English)</option>
+                            <option value="bank_hindi">Bank Khata / Mobile Link (Hindi)</option>
+                            <option value="school_leave">School / College Leave (English)</option>
+                            <option value="custom_en">General Application (English)</option>
+                            <option value="custom_hi">General Application (Hindi)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date:</label>
+                        <input type="date" id="appDate" onchange="fillTemplate()">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>To (e.g. The Branch Manager):</label>
+                        <input type="text" id="appTo" value="The Branch Manager," oninput="fillTemplate()">
+                    </div>
+                    <div class="form-group">
+                        <label>Bank / School / Office Name:</label>
+                        <input type="text" id="appOrg" value="State Bank of India" oninput="fillTemplate()">
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Applicant Name:</label>
+                        <input type="text" id="appName" placeholder="Customer ka Naam" oninput="fillTemplate()">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile / Account No.:</label>
+                        <input type="text" id="appDetail" placeholder="Mob / Account No." oninput="fillTemplate()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address (Pata):</label>
+                    <input type="text" id="appAddress" placeholder="Full Address" oninput="fillTemplate()">
+                </div>
+                <div class="form-group">
+                    <label>Application Text (Edit kar sakte hain):</label>
+                    <textarea id="appEditor" rows="8" oninput="syncPreview()"></textarea>
+                </div>
+                <button class="btn" onclick="window.print()">Direct Print (A4)</button>
+                <button class="btn btn-success" onclick="downloadAppPDF()">Download PDF (English)</button>
+            </div>
+            <div>
+                <label>Live Print Preview:</label>
+                <div id="appPreview" class="app-paper"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. PASSPORT PHOTO -->
+    <div id="passport" class="tool-card">
+        <h2>Passport Size Photo Sheet (A4 Print Ready)</h2>
+        <div class="form-group">
+            <label>Photo Select Karein:</label>
+            <input type="file" id="ppInput" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label>Kitni Photos Chahiye:</label>
+            <select id="ppCount">
+                <option value="6">6 Photos (1 Row)</option>
+                <option value="12" selected>12 Photos (2 Rows)</option>
+                <option value="18">18 Photos (3 Rows)</option>
+                <option value="30">30 Photos (5 Rows)</option>
+            </select>
+        </div>
+        <button class="btn" onclick="generatePassportSheet()">Sheet Banayein</button>
+        <button class="btn btn-success" id="ppDownloadBtn" style="display:none;" onclick="downloadCanvas('ppCanvas', 'passport-a4.jpg')">Download A4 JPG</button>
+        <canvas id="ppCanvas"></canvas>
+    </div>
+
+    <!-- 3. ID CARD PRINT -->
+    <div id="idcard" class="tool-card">
+        <h2>ID Card Front & Back Ek Page Par</h2>
+        <div class="form-group">
+            <label>Front Side (Aage ki Photo):</label>
+            <input type="file" id="idFront" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label>Back Side (Peeche ki Photo):</label>
